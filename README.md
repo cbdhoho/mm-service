@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MM 채팅방 분석 — 웹 서비스 뼈대
 
 Mattermost 채팅방 대화 파일을 올리면, 가릴 것을 먼저 확인한 뒤 방과 사람별 리포트를 보여 주는 웹 서비스입니다.
@@ -132,3 +133,7 @@ TEST_DATABASE_URL=postgresql+psycopg2://사용자:비밀번호@localhost:5432/�
 프로젝트 폴더가 OneDrive 처럼 동기화되는 곳이면 `DATABASE_URL` 로 DB 위치를 다른 곳으로 옮기세요.
 
 실제 채팅방 대화를 쓰기 전에 방 사람들의 동의와, 대화를 GMS 로 보내도 되는지 확인이 필요합니다.
+=======
+# mm-service
+mm chat
+>>>>>>> c7a288d32a16f01ae9f46c877f004e6e38146f62
