@@ -33,18 +33,44 @@ def pick_samples(msgs: list, stats: dict, per_person: int = 8, seed: int = 7) ->
 
 
 def pick_scenes(msgs: list, stats: dict, count: int = 3) -> list:
-    """리액션을 가장 많이 받은 메시지 앞뒤 장면 (서로 다른 날짜에서)."""
-    scenes, days = [], set()
+    """반응이 많았던 장면과, 질문·받아치기가 오간 장면을 함께 고른다."""
+    scenes = []
+    used_ids = set()
+
+    def add_window(center):
+        start, stop = max(0, center - 4), min(len(msgs), center + 5)
+        if any(index in used_ids for index in range(start, stop)):
+            return
+        center_time = msgs[center]["dt"]
+        window = [
+            message for message in msgs[start:stop]
+            if abs((message["dt"] - center_time).total_seconds()) <= 1800
+            and message["text"] and excluded_reason(message) is None
+        ]
+        if len({message["author"] for message in window}) >= 2:
+            scenes.append(window)
+            used_ids.update(range(start, stop))
+
     for top in stats["top_reacted"]:
-        day = top["when"][:10]
-        if day in days:
-            continue
-        days.add(day)
-        i = top["id"]
-        window = [m for m in msgs[max(i - 4, 0): i + 3] if excluded_reason(m) is None]
-        scenes.append(window)
-        if len(scenes) == count:
+        add_window(top["id"])
+        if len(scenes) >= min(3, (count + 1) // 2):
             break
+
+    transitions = []
+    for index, current in enumerate(msgs[1:], start=1):
+        previous = msgs[index - 1]
+        if (current["author"] == previous["author"] or (current["dt"] - previous["dt"]).total_seconds() > 1800
+                or excluded_reason(previous) is not None or excluded_reason(current) is not None):
+            continue
+        question = previous["text"].rstrip().endswith(("?", "？"))
+        response = any(marker in current["text"] for marker in ("아니", "벌써", "했어", "해버", "ㅋㅋ", "됐", "그럼"))
+        if question or response:
+            transitions.append((-(2 * question + response), index))
+
+    for _, index in sorted(transitions):
+        if len(scenes) >= count:
+            break
+        add_window(index)
     return scenes
 
 
@@ -73,7 +99,7 @@ def build_payload(msgs: list, stats: dict, masker: Masker | None, max_people: in
                         for t in stats["top_reacted"]
                         if 3 <= len(t["text"]) <= 200 and excluded_reason(msgs[t["id"]]) is None][:8],
         "scenes": [[{"who": who(m["author"]), "text": txt(m["text"])[:160]} for m in scene]
-                   for scene in pick_scenes(msgs, stats)],
+                   for scene in pick_scenes(msgs, stats, count=10)],
     }
 
 

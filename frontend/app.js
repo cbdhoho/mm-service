@@ -224,9 +224,61 @@ async function review(id) {
 }
 
 // ── 결과 ────────────────────────────────────────────────────────────────────
+function reportConversation(messages, open = false) {
+  if (!messages?.length) return null;
+  return h('details', { class: 'report-conversation', ...(open ? { open: true } : {}) },
+    h('summary', {}, '앞뒤 대화 보기'),
+    h('ol', {}, messages.map((message) => h('li', {},
+      h('span', { class: 'report-speaker' }, message.who), h('p', {}, message.text)))));
+}
+
+function chapterReport(c, source, numberNotice) {
+  const [lead, ...moreScenes] = c.scenes;
+  const awards = c.people.filter((p) => p.award && p.award_reason);
+  const reactions = c.people.filter((p) => p.reaction);
+  const chapter = (id, title, ...body) => h('section', { id, class: 'report-chapter' },
+    h('h2', {}, title), ...body);
+  return h('article', { class: 'chapter-report' },
+    h('header', { class: 'report-heading' }, h('h1', {}, c.room.title), h('p', {}, c.room.summary)),
+    numberNotice,
+    h('nav', { class: 'report-nav', 'aria-label': '리포트 목차' },
+      h('button', { type: 'button', onclick: () => document.getElementById('report-story')?.scrollIntoView({ behavior: 'smooth' }) }, '황당한 순간'),
+      h('button', { type: 'button', onclick: () => document.getElementById('report-people')?.scrollIntoView({ behavior: 'smooth' }) }, '인물 열전'),
+      awards.length > 0 && h('button', { type: 'button', onclick: () => document.getElementById('report-awards')?.scrollIntoView({ behavior: 'smooth' }) }, '어워즈'),
+      reactions.length > 0 && h('button', { type: 'button', onclick: () => document.getElementById('report-after')?.scrollIntoView({ behavior: 'smooth' }) }, '가상 후기')),
+    chapter('report-story', '1장 · 이 방에서 무슨 일이 있었냐면',
+      lead ? h('article', { class: 'report-lead-scene' },
+        h('h3', {}, lead.title),
+        lead.setup && h('p', {}, lead.setup),
+        reportConversation(lead.conversation, true) || h('blockquote', {}, lead.quote),
+        h('p', {}, lead.why_fun)) : h('p', {}, c.one_liner || c.room.summary),
+      moreScenes.length > 0 && h('div', { class: 'report-more' }, moreScenes.map((scene) =>
+        h('article', { class: 'report-lead-scene' }, h('h3', {}, scene.title), scene.setup && h('p', {}, scene.setup),
+          reportConversation(scene.conversation) || h('blockquote', {}, scene.quote), h('p', {}, scene.why_fun)))),
+      c.patterns?.map((card) => h('aside', { class: 'report-pattern' },
+        h('h3', {}, card.title), h('p', {}, card.observation), h('p', {}, card.pattern),
+        card.evidence.map((scene) => reportConversation(scene))))),
+    chapter('report-people', '2장 · 단톡방 인물 열전',
+      c.people.map((p) => h('article', { class: 'report-profile' },
+        h('h3', {}, p.name, h('span', {}, p.role)), h('p', {}, p.style),
+        p.signature && h('blockquote', {}, p.signature),
+        reportConversation(p.conversation)))),
+    awards.length > 0 && chapter('report-awards', '3장 · 이 방만의 어워즈',
+      h('ol', { class: 'report-awards' }, awards.map((p) => h('li', {},
+        h('h3', {}, p.award), h('strong', {}, p.name), h('p', {}, p.award_reason))))),
+    reactions.length > 0 && chapter('report-after', '4장 · 단톡에 올리면 생길 일',
+      h('p', { class: 'muted' }, '실제 발언이 아닌 AI의 가상 반응이에요.'),
+      h('div', { class: 'report-after' }, reactions.map((p) => h('div', {},
+        h('span', { class: 'report-speaker' }, p.name), h('p', { class: 'bubble' }, p.reaction))))),
+    c.one_liner && lead && h('p', { class: 'report-outro' }, c.one_liner),
+    h('p', { class: 'source' }, source));
+}
+
 function narrativeSection(n) {
   const c = n.content;
   const checks = n.checks || {};
+  const scenes = c.scenes.length > 0 && h('ul', { class: 'scenes' }, c.scenes.map((s) => h('li', {},
+    h('h3', {}, s.title), h('p', { class: 'muted' }, s.why_fun), h('div', { class: 'bubbles' }, h('div', { class: 'bubble' }, s.quote)))));
   const source = n.source === 'gms'
     ? (checks.ai_scope === 'room_people_scenes'
       ? `AI(${n.model})가 방 요약과 사람별 분석을 쓰고 명장면을 골랐어요. 인용은 실제 채팅에서 가져왔어요.`
@@ -238,6 +290,9 @@ function narrativeSection(n) {
     : (checks.fallback_reason
       ? 'AI가 쓴 글을 쓸 수 없어서 규칙으로 만든 글로 대신했어요.'
       : '통계와 칭호를 바탕으로 규칙으로 만든 글이에요. GMS 키를 넣으면 AI가 써요.');
+  const numberNotice = (checks.unknown_numbers || []).length > 0 && h('p', { class: 'notice' },
+    `이 글에는 입력에 없던 숫자가 ${checks.unknown_numbers.length}개 있어요. 수치는 아래 통계를 확인해 주세요.`);
+  if (c.edition === 'chapters') return chapterReport(c, source, numberNotice);
   return h('div', {},
     h('section', { class: 'room', 'aria-label': '방 요약' },
       h('h2', {}, c.room.title),
@@ -254,9 +309,19 @@ function narrativeSection(n) {
       h('div', { class: 'bubbles' },
         p.signature && h('div', { class: 'bubble signature' }, p.signature),
         [...new Set(p.evidence.map((e) => e.trim()))].filter((e) => e && e !== p.signature?.trim()).map((e) => h('div', { class: 'bubble' }, e)))))),
-    c.scenes.length > 0 && h('h2', {}, '명장면'),
-    c.scenes.length > 0 && h('ul', { class: 'scenes' }, c.scenes.map((s) => h('li', {},
-      h('h3', {}, s.title), h('p', { class: 'muted' }, s.why_fun), h('div', { class: 'bubbles' }, h('div', { class: 'bubble' }, s.quote))))),
+    c.patterns?.length > 0 && h('section', { 'aria-label': '반복되는 대화 패턴' },
+      h('h2', {}, '반복되는 대화 패턴'),
+      h('div', { class: 'people' }, c.patterns.map((card) => h('article', { class: 'person' },
+        h('h3', {}, card.title),
+        h('p', {}, card.observation),
+        h('p', { class: 'muted' }, card.pattern),
+        h('details', {}, h('summary', {}, '근거 대화 보기'),
+          card.evidence.map((scene, index) => h('div', { class: 'bubbles' },
+            h('strong', {}, `장면 ${index + 1}`),
+            scene.map((message) => h('div', { class: 'bubble' },
+              h('strong', {}, message.who), ' ', message.text))))))))),
+    scenes && h('h2', {}, '명장면'),
+    scenes,
     c.declined.length > 0 && h('h2', {}, '답하지 않은 요청'),
     c.declined.length > 0 && h('ul', {}, c.declined.map((d) => h('li', {}, h('strong', {}, d.request), ' ', d.reason))),
     h('p', { class: 'source' }, source));

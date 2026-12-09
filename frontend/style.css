@@ -141,3 +141,32 @@ details { margin: 8px 0; }
 summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--ink-2); font-size: .92rem; }
 .confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.chapter-report { max-width: 820px; margin: 20px auto 40px; }
+.report-heading { padding: clamp(24px, 6vw, 56px) 0 28px; border-bottom: 3px solid var(--ink); }
+.report-heading h1 { font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1.12; letter-spacing: -.055em; margin: 0 0 18px; word-break: keep-all; overflow-wrap: anywhere; }
+.report-heading p, .report-lead-scene > p { font-size: 1.08rem; line-height: 1.75; max-width: 64ch; }
+.report-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 24px; }
+.report-nav button { border: 1px solid var(--line); border-radius: 99px; padding: 7px 13px; background: var(--paper); color: var(--ink); cursor: pointer; }
+.report-chapter { padding: 28px 0 32px; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+.report-chapter h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing: -.035em; }
+.report-lead-scene { background: var(--paper-2); padding: clamp(16px, 4vw, 32px); border-radius: 14px; }
+.report-lead-scene h3 { margin-top: 0; font-size: clamp(1.3rem, 3vw, 2rem); }
+.report-conversation { margin: 14px 0; font-size: .95rem; }
+.report-conversation summary, .report-more summary { cursor: pointer; font-weight: 700; }
+.report-conversation ol { padding: 0; margin: 10px 0; list-style: none; border-left: 2px solid var(--line); }
+.report-conversation li { padding: 4px 12px; display: grid; grid-template-columns: minmax(4.5rem, auto) 1fr; gap: 10px; align-items: baseline; }
+.report-conversation li p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-speaker { font-size: .85rem; color: var(--ink-2); }
+.report-profile, .report-more details, .report-pattern { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.report-profile h3 { margin: 0 0 6px; }
+.report-profile h3 span { display: inline-block; margin-left: 9px; font-size: .82rem; font-weight: 500; color: var(--ink-2); }
+.report-profile blockquote, .report-lead-scene blockquote { margin: 10px 0; border-left: 3px solid var(--accent); padding: 6px 12px; overflow-wrap: anywhere; }
+.report-awards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); list-style: none; gap: 12px; padding: 0; }
+.report-awards li { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.report-awards h3 { margin-top: 0; }
+.report-after { display: grid; gap: 10px; }
+.report-after p { margin: 3px 0; width: fit-content; }
+.report-outro { font-size: 1.15rem; font-weight: 700; padding: 16px 0 0; }
+
+.report-more { display: grid; gap: 14px; margin-top: 14px; }

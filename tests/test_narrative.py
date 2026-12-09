@@ -177,3 +177,16 @@ def test_unmask_restores_names_and_quotes(built):
     masked_scene, shown_scene = content["scenes"][0], shown["scenes"][0]
     assert shown_scene["quote"] == table["quotes"][masked_scene["quote"]]
     assert "P" + masked_scene["why_fun"].split("P")[1][0] not in shown_scene["why_fun"]
+
+
+def test_unmask_corrects_korean_particles_in_generated_text(built):
+    content = narrative.local_narrative(built["payload"], "mild")
+    content["room"]["summary"] = "P1가 시작하고 P2이 끝냈어요. P1님가 정리했어요."
+    content["people"][0]["style"] = "P3으로 넘겼어요. P1로 넘겼어요."
+    content["people"][0]["signature"] = "P1가 쓴 원문"
+    content["people"][0]["reaction"] = "P2이 이걸 보네."
+    shown = narrative.unmask(content, {"names": {"P1": "민선", "P2": "서아", "P3": "한결"}})
+    assert shown["room"]["summary"] == "민선이 시작하고 서아가 끝냈어요. 민선님이 정리했어요."
+    assert shown["people"][0]["style"] == "한결로 넘겼어요. 민선으로 넘겼어요."
+    assert shown["people"][0]["signature"] == "민선가 쓴 원문"
+    assert shown["people"][0]["reaction"] == "서아가 이걸 보네."
