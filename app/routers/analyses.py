@@ -52,7 +52,8 @@ def _detail(a: Analysis) -> dict:
 
 def _narrative_out(n: Narrative, a: Analysis) -> dict:
     return {"tone": n.tone, "source": n.source, "model": n.model, "created_at": n.created_at.isoformat(),
-            "checks": {"unknown_numbers": n.checks.get("unknown_numbers", []),
+            "checks": {"ai_scope": n.checks.get("ai_scope"),
+                       "unknown_numbers": n.checks.get("unknown_numbers", []),
                        "quotes_checked": n.checks.get("quotes_checked", 0),
                        "fallback_reason": n.checks.get("fallback_reason", "")},
             "content": narrative_service.unmask(n.content, a.unmask)}

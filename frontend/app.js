@@ -228,7 +228,13 @@ function narrativeSection(n) {
   const c = n.content;
   const checks = n.checks || {};
   const source = n.source === 'gms'
-    ? `AI(${n.model})가 쓴 글이에요. 인용문 ${num(checks.quotes_checked || 0)}개가 원문과 같은지 확인했어요.`
+    ? (checks.ai_scope === 'room_people_scenes'
+      ? `AI(${n.model})가 방 요약과 사람별 분석을 쓰고 명장면을 골랐어요. 인용은 실제 채팅에서 가져왔어요.`
+      : checks.ai_scope === 'room_and_people'
+      ? `AI(${n.model})가 방 요약과 사람별 분석을 썼어요. 인용은 실제 채팅에서 가져왔어요.`
+      : checks.ai_scope === 'room'
+      ? `AI(${n.model})가 방 제목·요약·한 줄 평을 썼어요. 사람별 카드와 인용은 채팅 기록을 바탕으로 구성했어요.`
+      : `AI(${n.model})가 쓴 글이에요. 인용문 ${num(checks.quotes_checked || 0)}개가 원문과 같은지 확인했어요.`)
     : (checks.fallback_reason
       ? 'AI가 쓴 글을 쓸 수 없어서 규칙으로 만든 글로 대신했어요.'
       : '통계와 칭호를 바탕으로 규칙으로 만든 글이에요. GMS 키를 넣으면 AI가 써요.');
@@ -247,7 +253,7 @@ function narrativeSection(n) {
       h('p', {}, p.style),
       h('div', { class: 'bubbles' },
         p.signature && h('div', { class: 'bubble signature' }, p.signature),
-        p.evidence.map((e) => h('div', { class: 'bubble' }, e)))))),
+        [...new Set(p.evidence.map((e) => e.trim()))].filter((e) => e && e !== p.signature?.trim()).map((e) => h('div', { class: 'bubble' }, e)))))),
     c.scenes.length > 0 && h('h2', {}, '명장면'),
     c.scenes.length > 0 && h('ul', { class: 'scenes' }, c.scenes.map((s) => h('li', {},
       h('h3', {}, s.title), h('p', { class: 'muted' }, s.why_fun), h('div', { class: 'bubbles' }, h('div', { class: 'bubble' }, s.quote))))),

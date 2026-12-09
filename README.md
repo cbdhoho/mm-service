@@ -45,6 +45,37 @@ uvicorn app.main:app --reload
 
 API 문서 화면은 http://localhost:8000/docs 입니다.
 
+### 로컬 LLM (Ollama)
+
+Windows UCRT64/Git Bash 기준. Python 3.11 이상과 [Ollama](https://ollama.com/download)가 필요합니다. 프로젝트 폴더에서 최초 한 번 실행합니다.
+
+```bash
+python -m venv .venv
+.venv/Scripts/python.exe -X utf8 -m pip install -r requirements.txt
+ollama pull qwen3:4b
+```
+
+Windows에서 SQLAlchemy DLL이 차단되면 설치 명령 앞에 `DISABLE_SQLALCHEMY_CEXT=1`을 붙이고, `pip install`에 `--no-cache-dir --no-binary=sqlalchemy`를 추가합니다.
+
+별도 터미널에서 Ollama를 실행합니다. 스크립트는 Intel GPU만 확인되면 Vulkan을 사용하고, 그 외에는 Ollama 기본 설정을 사용합니다. 실행 중인 Ollama에 다른 GPU 설정을 적용하려면 먼저 Ollama 앱을 종료하세요.
+
+```bash
+powershell.exe -NoProfile -File ./start-ollama.ps1
+```
+
+`-Gpu Default`로 기본 설정, `-Gpu Vulkan`으로 Vulkan을 선택할 수 있습니다. `-Check`는 시작 없이 선택된 설정과 로드된 모델 상태를 표시합니다.
+
+다른 터미널에서 분석 서버를 실행한 뒤 [localhost:8000](http://localhost:8000)에서 파일을 올립니다. Ollama 서버가 실행 중이어야 합니다.
+
+```bash
+ANALYSIS_MODE=gms GMS_BASE_URL=http://127.0.0.1:11434/v1 \
+GMS_API_KEY=ollama GMS_CHAT_MODEL=qwen3:4b GMS_TIMEOUT_SECONDS=300 \
+.venv/Scripts/python.exe -X utf8 -m uvicorn app.main:app
+```
+
+결과 하단의 `AI(qwen3:4b)`로 생성 여부를, 모델 실행 중 `ollama ps`로 GPU 사용 여부를 확인합니다.
+
+
 ## 폴더 구조
 
 ```
